@@ -15,7 +15,7 @@ import {
 
 const SESSION_KEY = "vanora_admin_key";
 const GITHUB_RELEASES_URL =
-  "https://api.github.com/repos/alexandreDinis/vectra/releases?per_page=20";
+  "https://api.github.com/repos/alexandreDinis/vanora-releases/releases?per_page=20";
 
 function classifyAssetClient(name) {
   const lower = String(name || "").toLowerCase();

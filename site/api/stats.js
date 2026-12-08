@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 
-const REPO = process.env.VANORA_GITHUB_REPO || "alexandreDinis/vectra";
+const REPO = process.env.VANORA_GITHUB_REPO || "alexandreDinis/vanora-releases";
 
 function timingSafeEquals(a, b) {
   if (typeof a !== "string" || typeof b !== "string") return false;

@@ -1,4 +1,4 @@
-const REPO = process.env.VANORA_GITHUB_REPO || "alexandreDinis/vectra";
+const REPO = process.env.VANORA_GITHUB_REPO || "alexandreDinis/vanora-releases";
 
 async function bumpUpstash(osKey) {
   const url = process.env.UPSTASH_REDIS_REST_URL;

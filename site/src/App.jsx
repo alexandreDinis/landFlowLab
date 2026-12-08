@@ -89,7 +89,7 @@ function LandingPage() {
         if (data.rateLimited) {
           try {
             const ghRes = await fetch(
-              "https://api.github.com/repos/alexandreDinis/vectra/releases?per_page=20",
+              "https://api.github.com/repos/alexandreDinis/vanora-releases/releases?per_page=20",
               { headers: { Accept: "application/vnd.github+json" } }
             );
             if (ghRes.ok) {
