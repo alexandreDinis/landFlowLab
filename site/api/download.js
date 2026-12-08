@@ -21,17 +21,43 @@ async function bumpUpstash(osKey) {
   }
 }
 
-function pickAssetUrl(assets, osKey) {
-  const list = Array.isArray(assets) ? assets : [];
-  const findBy = (regex) =>
-    list.find((a) => typeof a?.name === "string" && regex.test(a.name))
-      ?.browser_download_url;
+function resolveDirectUrl(latestJson, osKey) {
+  const ver = String(latestJson?.version || "").replace(/^v/, "");
+  const p = latestJson?.platforms || {};
 
-  if (osKey === "linux-deb") return findBy(/\.deb$/i);
-  if (osKey === "linux-appimage") return findBy(/\.AppImage$/i);
-  if (osKey === "windows") return findBy(/(\.exe|\.msi)$/i);
-  if (osKey === "macos") return findBy(/\.dmg$/i);
-  return findBy(/\.deb$/i) || list[0]?.browser_download_url;
+  if (osKey === "linux-deb") {
+    return (
+      p["linux-x86_64-deb"]?.url ||
+      (ver
+        ? `https://github.com/${REPO}/releases/download/v${ver}/Vanora.Notebook_${ver}_amd64.deb`
+        : null)
+    );
+  }
+  if (osKey === "linux-appimage") {
+    return (
+      p["linux-x86_64-appimage"]?.url ||
+      p["linux-x86_64"]?.url ||
+      (ver
+        ? `https://github.com/${REPO}/releases/download/v${ver}/Vanora.Notebook_${ver}_amd64.AppImage`
+        : null)
+    );
+  }
+  if (osKey === "windows") {
+    return (
+      p["windows-x86_64-nsis"]?.url ||
+      p["windows-x86_64"]?.url ||
+      p["windows-x86_64-msi"]?.url ||
+      (ver
+        ? `https://github.com/${REPO}/releases/download/v${ver}/Vanora.Notebook_${ver}_x64-setup.exe`
+        : null)
+    );
+  }
+  if (osKey === "macos") {
+    return ver
+      ? `https://github.com/${REPO}/releases/download/v${ver}/Vanora.Notebook_${ver}_aarch64.dmg`
+      : p["darwin-aarch64"]?.url || null;
+  }
+  return p["linux-x86_64-deb"]?.url || null;
 }
 
 export default async function handler(req, res) {
@@ -41,14 +67,18 @@ export default async function handler(req, res) {
 
   await bumpUpstash(safeOs);
 
+  // Lê latest.json direto do CDN do GitHub Releases (sem rate-limit de API!)
   try {
-    const ghRes = await fetch(
-      `https://api.github.com/repos/${REPO}/releases/latest`,
-      { headers: { "User-Agent": "Vanora-Landing-Downloader" } }
+    const latestRes = await fetch(
+      `https://github.com/${REPO}/releases/latest/download/latest.json`,
+      {
+        redirect: "follow",
+        headers: { "User-Agent": "Vanora-Landing-Downloader" },
+      }
     );
-    if (ghRes.ok) {
-      const release = await ghRes.json();
-      const targetUrl = pickAssetUrl(release.assets, safeOs);
+    if (latestRes.ok) {
+      const latestJson = await latestRes.json();
+      const targetUrl = resolveDirectUrl(latestJson, safeOs);
       if (targetUrl) {
         res.setHeader("Cache-Control", "no-store");
         return res.redirect(302, targetUrl);
@@ -58,5 +88,8 @@ export default async function handler(req, res) {
     // fallback abaixo
   }
 
-  return res.redirect(302, `https://github.com/${REPO}/releases/latest`);
+  return res.redirect(
+    302,
+    `https://github.com/${REPO}/releases/download/v0.29.1/Vanora.Notebook_0.29.1_amd64.deb`
+  );
 }
