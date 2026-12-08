@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
+import PainelDownloads from "./PainelDownloads";
 
 function detectClientOs() {
   if (typeof navigator === "undefined") {
@@ -59,8 +60,22 @@ const FEATURES = [
 ];
 
 export default function App() {
+  const isPainelRoute =
+    typeof window !== "undefined" &&
+    (window.location.pathname === "/painel" ||
+      window.location.pathname === "/painel/" ||
+      window.location.hash === "#painel");
+
+  if (isPainelRoute) {
+    return <PainelDownloads />;
+  }
+
+  return <LandingPage />;
+}
+
+function LandingPage() {
   const [osInfo, setOsInfo] = useState({ key: "linux-deb", label: "Linux (.deb)" });
-  const [stats, setStats] = useState({ total: null, latestVersion: "v0.29.0" });
+  const [stats, setStats] = useState({ total: null, latestVersion: "v0.29.1" });
 
   useEffect(() => {
     setOsInfo(detectClientOs());
@@ -70,7 +85,7 @@ export default function App() {
         if (!data) return;
         setStats({
           total: typeof data.total === "number" ? data.total : null,
-          latestVersion: data.latestVersion || "v0.29.0",
+          latestVersion: data.latestVersion || "v0.29.1",
         });
       })
       .catch(() => {});
