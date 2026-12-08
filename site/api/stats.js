@@ -196,9 +196,11 @@ export default async function handler(req, res) {
   if (!detailed) {
     res.setHeader(
       "Cache-Control",
-      fresh ? "no-store" : "s-maxage=120, stale-while-revalidate=300"
+      fresh || rateLimited
+        ? "no-store"
+        : "s-maxage=120, stale-while-revalidate=300"
     );
-    return res.status(200).json({ total, latestVersion });
+    return res.status(200).json({ total, latestVersion, rateLimited });
   }
 
   const byOs = {

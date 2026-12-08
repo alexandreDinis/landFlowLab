@@ -81,12 +81,38 @@ function LandingPage() {
     setOsInfo(detectClientOs());
     fetch("/api/stats")
       .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
+      .then(async (data) => {
         if (!data) return;
-        setStats({
-          total: typeof data.total === "number" ? data.total : null,
-          latestVersion: data.latestVersion || "v0.29.1",
-        });
+        let total = typeof data.total === "number" ? data.total : null;
+        let latestVersion = data.latestVersion || "v0.29.1";
+
+        if (data.rateLimited) {
+          try {
+            const ghRes = await fetch(
+              "https://api.github.com/repos/alexandreDinis/vectra/releases?per_page=20",
+              { headers: { Accept: "application/vnd.github+json" } }
+            );
+            if (ghRes.ok) {
+              const releases = await ghRes.json();
+              if (Array.isArray(releases) && releases.length > 0) {
+                latestVersion = releases[0].tag_name || latestVersion;
+                let sum = 0;
+                for (const rel of releases) {
+                  for (const a of rel.assets || []) {
+                    const n = String(a.name || "").toLowerCase();
+                    if (n.endsWith(".sig") || n === "latest.json") continue;
+                    if (typeof a.download_count === "number") sum += a.download_count;
+                  }
+                }
+                total = Math.max(total ?? 0, sum);
+              }
+            }
+          } catch {
+            // fallback silencioso
+          }
+        }
+
+        setStats({ total, latestVersion });
       })
       .catch(() => {});
   }, []);

@@ -14,6 +14,80 @@ import {
 } from "lucide-react";
 
 const SESSION_KEY = "vanora_admin_key";
+const GITHUB_RELEASES_URL =
+  "https://api.github.com/repos/alexandreDinis/vectra/releases?per_page=20";
+
+function classifyAssetClient(name) {
+  const lower = String(name || "").toLowerCase();
+  if (lower.endsWith(".sig") || lower === "latest.json") return null;
+  if (lower.endsWith(".deb") || lower.endsWith(".appimage") || lower.endsWith(".rpm")) {
+    return "linux";
+  }
+  if (lower.endsWith(".exe") || lower.endsWith(".msi")) return "windows";
+  if (lower.endsWith(".dmg") || lower.endsWith(".app.tar.gz")) return "macos";
+  return null;
+}
+
+async function fetchStatsDirectlyFromGitHub(serverFallback) {
+  const res = await fetch(GITHUB_RELEASES_URL, {
+    headers: { Accept: "application/vnd.github+json" },
+  });
+  if (!res.ok) return null;
+  const releases = await res.json();
+  if (!Array.isArray(releases) || releases.length === 0) return null;
+
+  let total = 0;
+  const byOs = { linux: 0, windows: 0, macos: 0 };
+  const assets = [];
+  const releasesSummary = [];
+  const latestVersion = releases[0].tag_name || serverFallback?.latestVersion || "v0.29.1";
+
+  for (const rel of releases) {
+    let relDownloads = 0;
+    let relAssetCount = 0;
+    for (const asset of rel.assets || []) {
+      const os = classifyAssetClient(asset.name);
+      if (!os) continue;
+      const count = typeof asset.download_count === "number" ? asset.download_count : 0;
+      total += count;
+      byOs[os] += count;
+      relDownloads += count;
+      relAssetCount += 1;
+      assets.push({
+        name: String(asset.name || ""),
+        os,
+        version: String(rel.tag_name || ""),
+        sizeBytes: typeof asset.size === "number" ? asset.size : 0,
+        downloads: count,
+        updatedAt: asset.updated_at || rel.published_at || null,
+      });
+    }
+    releasesSummary.push({
+      tag: String(rel.tag_name || ""),
+      publishedAt: rel.published_at || null,
+      downloads: relDownloads,
+      assetCount: relAssetCount,
+    });
+  }
+
+  assets.sort((a, b) => b.downloads - a.downloads || a.name.localeCompare(b.name));
+
+  return {
+    ...serverFallback,
+    total: Math.max(total, serverFallback?.total ?? 0),
+    latestVersion,
+    byOs: {
+      linux: Math.max(byOs.linux, serverFallback?.byOs?.linux ?? 0),
+      windows: Math.max(byOs.windows, serverFallback?.byOs?.windows ?? 0),
+      macos: Math.max(byOs.macos, serverFallback?.byOs?.macos ?? 0),
+    },
+    assets,
+    releases: releasesSummary,
+    source: "github-direto",
+    rateLimited: false,
+    updatedAt: new Date().toISOString(),
+  };
+}
 
 function formatBytes(bytes) {
   if (!bytes || bytes <= 0) return "—";
@@ -100,7 +174,18 @@ export default function PainelDownloads() {
         throw new Error(`Erro HTTP ${res.status}`);
       }
 
-      const json = await res.json();
+      let json = await res.json();
+
+      // Se o IP compartilhado da Vercel sofreu rate-limit do GitHub, consulta direto pelo navegador do usuário
+      if (json?.rateLimited || (json?.source === "fallback-cdn" && (!json?.assets || json.assets.length === 0))) {
+        try {
+          const direct = await fetchStatsDirectlyFromGitHub(json);
+          if (direct) json = direct;
+        } catch {
+          // mantém resposta do servidor
+        }
+      }
+
       setAuthRequired(false);
       setAuthError("");
       setData(json);
