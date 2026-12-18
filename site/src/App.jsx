@@ -179,13 +179,13 @@ function LandingPage() {
               Recursos
             </a>
             <a href="#acesso" className="text-slate-400 hover:text-white transition-colors hidden sm:inline">
-              Acesso Antecipado
+              Lista de Pioneiros
             </a>
             <a
               href="#download"
               className="px-3.5 py-1.5 rounded-full font-semibold text-indigo-200 border border-indigo-500/45 bg-indigo-500/15 hover:bg-indigo-500/25 transition-colors"
             >
-              Baixar grátis
+              Quero ser pioneiro
             </a>
           </nav>
         </header>
@@ -194,7 +194,7 @@ function LandingPage() {
         <section id="download" className="py-16 sm:py-20 text-center flex flex-col items-center gap-5">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/35 text-xs font-semibold text-emerald-300">
             <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
-            <span>Acesso Antecipado Gratuito · Todos os recursos liberados</span>
+            <span>Download pausado · Lista de Pioneiros aberta</span>
           </div>
 
           <h1
@@ -215,42 +215,17 @@ function LandingPage() {
 
           <div className="pt-2 flex flex-col items-center gap-3">
             <a
-              href={`/api/download?os=${osInfo.key}`}
+              href="https://docs.google.com/forms/d/e/1FAIpQLScMZEBtjUk9WDBhlTwjM6K90pEx1Wxt8qGf3nGmcg7N3_1qxQ/viewform" target="_blank" rel="noreferrer"
               className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl font-bold text-sm sm:text-base text-white shadow-[0_12px_34px_rgba(99,102,241,0.42)] hover:brightness-110 transition-all"
               style={{
                 background: "linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)",
               }}
             >
               <Download className="w-4 h-4" />
-              <span>Baixar Vanora Notebook para {osInfo.label}</span>
+              <span>Quero receber o Vanora no lançamento</span>
             </a>
 
-            <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
-              <a
-                href="/api/download?os=linux-deb"
-                className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-slate-300 hover:border-indigo-400 hover:text-white transition-colors"
-              >
-                Linux (.deb)
-              </a>
-              <a
-                href="/api/download?os=linux-appimage"
-                className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-slate-300 hover:border-indigo-400 hover:text-white transition-colors"
-              >
-                Linux (.AppImage)
-              </a>
-              <a
-                href="/api/download?os=windows"
-                className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-slate-300 hover:border-indigo-400 hover:text-white transition-colors"
-              >
-                Windows (.exe)
-              </a>
-              <a
-                href="/api/download?os=macos"
-                className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-slate-300 hover:border-indigo-400 hover:text-white transition-colors"
-              >
-                macOS (.dmg)
-              </a>
-            </div>
+            <p className="text-xs text-slate-400 max-w-xl">Pausamos o download público até pagamento, chave e trial estarem testados. Cadastre-se e avisamos na reabertura. Quem já usa continua usando e atualizando normalmente.</p>
           </div>
 
           {/* Barra de credibilidade + contador real */}
@@ -321,23 +296,22 @@ function LandingPage() {
               <span>Acesso Antecipado</span>
             </span>
             <h2 className="text-2xl font-bold">
-              Teste tudo gratuitamente — sem cadastro e sem cartão
+              Entre para a lista de quem vai receber o Vanora
             </h2>
             <p className="text-sm text-slate-300 max-w-xl leading-relaxed">
-              Baixe o Vanora Notebook, escolha a pasta onde quer guardar sua base de estudos e experimente cada recurso no seu ritmo.
+              Cadastre nome e e-mail. No lançamento você recebe 15 dias grátis sem cartão. Quem já usa o beta e se cadastrar como pioneiro ganha 12 meses de atualizações gratuitos.
             </p>
             <a
-              href={`/api/download?os=${osInfo.key}`}
+              href="https://docs.google.com/forms/d/e/1FAIpQLScMZEBtjUk9WDBhlTwjM6K90pEx1Wxt8qGf3nGmcg7N3_1qxQ/viewform" target="_blank" rel="noreferrer"
               className="px-6 py-2.5 rounded-xl font-semibold text-sm text-white hover:brightness-110 transition-all"
               style={{
                 background: "linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)",
               }}
             >
-              Baixar Vanora Notebook grátis
+              Cadastrar como pioneiro
             </a>
             <p className="text-xs text-slate-400 max-w-lg leading-relaxed">
-              Transparência: o núcleo do Vanora Notebook será gratuito para sempre. No futuro, lançaremos um passe opcional{" "}
-              <strong className="text-slate-200">Vanora Pro (pagamento único)</strong> para apoiar a evolução contínua pela Oroboros Technology.
+              Transparência: no lançamento serão 15 dias grátis sem cartão e, depois, <strong className="text-slate-200">R$ 69,90/ano pela licença de atualizações</strong>. Suas notas e a versão instalada continuam suas; se não renovar, você mantém a última versão recebida.
             </p>
           </div>
         </section>
